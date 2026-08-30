@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚀 火箭发射台 · Git 部署演示</title>
+<style>
+:root{--bg:#070b14;--panel:#0d1526;--line:#1d2a49;--green:#41f08e;--text:#e9eef8;--dim:#8b98b5}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'PingFang SC','Microsoft YaHei',sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  background-image:
+    linear-gradient(rgba(100,199,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(100,199,255,.035) 1px,transparent 1px);
+  background-size:44px 44px;
+  overflow:hidden;position:relative;
+}
+h1{font-size:46px;letter-spacing:.02em}
+h1 .flame{display:inline-block;animation:flame 1s ease-in-out infinite}
+@keyframes flame{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+.sub{color:var(--dim);font-size:14px;letter-spacing:.14em}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:18px 28px;font-size:14px;color:var(--dim);min-width:340px;text-align:center;
+}
+.card b{color:var(--green);font-family:Consolas,monospace}
+.countdown{font-family:Consolas,monospace;font-size:56px;font-weight:700;color:var(--green);text-shadow:0 0 24px rgba(65,240,142,.35)}
+.countdown.warn{color:#ffb454;text-shadow:0 0 24px rgba(255,180,84,.35)}
+button{
+  font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.12em;
+  padding:14px 44px;border-radius:999px;cursor:pointer;
+  background:var(--green);color:#05130b;border:none;
+  transition:transform .2s,box-shadow .2s;
+  box-shadow:0 0 28px rgba(65,240,142,.35);
+}
+button:hover{transform:translateY(-2px)}
+button:active{transform:scale(.96)}
+/* 发射动画：火箭冲天 */
+.rocket{
+  position:fixed;left:50%;bottom:-120px;font-size:84px;
+  transform:translateX(-50%);z-index:10;pointer-events:none;
+}
+.rocket.go{animation:launch 2.4s cubic-bezier(.3,.1,.8,.4) forwards}
+@keyframes launch{
+  0%{bottom:-120px;opacity:1}
+  100%{bottom:110vh;opacity:0;transform:translateX(-50%) rotate(8deg)}
+}
+.rocket .smoke{position:absolute;font-size:26px;left:50%;top:100%;transform:translateX(-50%);animation:puff .9s ease-out infinite}
+@keyframes puff{0%{opacity:.9;transform:translateX(-50%) translateY(0) scale(.6)}100%{opacity:0;transform:translateX(-50%) translateY(26px) scale(1.4)}}
+</style>
+</head>
+<body>
+<h1>火箭发射台<span class="flame">🔥</span></h1>
+<p class="sub">创客营 DAY 5 · 部署与上线 · GIT 推送演示项目</p>
+<div class="card" id="status">正在连接服务器…</div>
+<div class="countdown" id="cd">T - 00:10</div>
+<button id="launchBtn">点 火 发 射</button>
+<div class="rocket" id="rocket">🚀<span class="smoke">💨</span></div>
+<script>
+// 从 /api/info 读取服务器信息（PORT 和 APP_NAME 来自 .env）
+fetch('/api/info')
+  .then(r => r.json())
+  .then(d => {
+    document.getElementById('status').innerHTML =
+      '服务器在线 · 应用 <b>' + d.app + '</b> · 端口 <b>' + d.port + '</b><br>' +
+      'API Key（来自 .env）: <b>' + d.apiKeyMasked + '</b>';
+  })
+  .catch(() => { document.getElementById('status').innerHTML = '无法连接服务器'; });
+
+// 倒计时 10 → 0
+let t = 10;
+const cd = document.getElementById('cd');
+const timer = setInterval(() => {
+  cd.textContent = 'T - ' + String(t).padStart(2, '0');
+  if (t <= 3) cd.classList.add('warn');
+  if (t === 0) {
+    clearInterval(timer);
+    cd.textContent = '🚀 发射！';
+    cd.classList.remove('warn');
+    document.getElementById('rocket').classList.add('go');
+    setTimeout(() => document.getElementById('rocket').classList.remove('go'), 2600);
+  }
+  t--;
+}, 1000);
+
+document.getElementById('launchBtn').onclick = () => {
+  clearInterval(timer);
+  cd.textContent = '🚀 发射！';
+  cd.classList.remove('warn');
+  const r = document.getElementById('rocket');
+  r.classList.remove('go'); void r.offsetWidth; // 重置动画
+  r.classList.add('go');
+  setTimeout(() => r.classList.remove('go'), 2600);
+};
+</script>
+</body>
+</html>

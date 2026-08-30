@@ -1,0 +1,17 @@
+# ===== Day 5 铁律：先写 .gitignore，再写第一行代码 =====
+
+# 密钥文件：绝不进 Git（本项目的 .env 永远不会被 push 上去）
+.env
+
+# 依赖目录：服务器上 npm install 一条命令重新生成
+node_modules/
+
+# 构建产物
+dist/
+
+# 日志
+*.log
+
+# 系统垃圾文件
+.DS_Store
+Thumbs.db

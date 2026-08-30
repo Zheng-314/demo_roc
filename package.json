@@ -1,0 +1,10 @@
+{
+  "name": "rocket-launch-demo",
+  "version": "1.0.0",
+  "description": "创客营 Day 5《部署与上线》演示项目：Git 推送 + 服务器部署",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}
